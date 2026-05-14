@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentShield — Interactive Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:      #2B2FF5;
+    --blue-dark: #1a1dc4;
+    --blue-dim:  #EEEEFF;
+    --blue-mid:  #c7c8fd;
+    --ink:       #0D0D12;
+    --ink-2:     #3A3A4A;
+    --ink-3:     #7A7A90;
+    --surface:   #FFFFFF;
+    --surface-2: #F5F5FA;
+    --surface-3: #EDEDF5;
+    --border:    rgba(13,13,18,0.10);
+    --border-md: rgba(13,13,18,0.18);
+    --green:     #00C07F;
+    --green-dim: #E0FAF2;
+    --amber:     #F59E0B;
+    --amber-dim: #FEF3C7;
+    --red:       #EF4444;
+    --red-dim:   #FEE2E2;
+    --shadow-sm: 0 1px 3px rgba(13,13,18,0.08), 0 1px 2px rgba(13,13,18,0.04);
+    --shadow-md: 0 4px 16px rgba(13,13,18,0.10), 0 1px 4px rgba(13,13,18,0.06);
+    --shadow-lg: 0 12px 40px rgba(43,47,245,0.10), 0 2px 8px rgba(13,13,18,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #f3eee8;
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 36px 16px 72px;
+  }
+
+  .stage { width: 100%; max-width: 1200px; }
+
+  /* ── Header ── */
+  .stage-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 36px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-logo { display: flex; align-items: center; gap: 10px; }
+  .brand-mark { width: 36px; height: 36px; position: relative; flex-shrink: 0; }
+  .brand-mark .dot  { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); position: absolute; top: 2px; left: 2px; }
+  .brand-mark .slash{ width: 16px; height: 26px; border-radius: 8px; background: var(--blue); position: absolute; bottom: 0; left: 10px; transform: rotate(-15deg); }
+  .brand-wordmark { font-size: 20px; font-weight: 600; color: var(--ink); letter-spacing: -0.3px; }
+  .stage-meta { font-size: 12px; color: var(--ink-3); font-family: 'DM Mono', monospace; }
+
+  /* ── Three phones ── */
+  .phones-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+
+  /* Plan badge above phone */
+  .plan-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase;
+  }
+  .plan-badge .pip { width: 6px; height: 6px; border-radius: 50%; }
+  .plan-badge.freemium { background: #F5F5FA; color: var(--ink-3); border: 1px solid var(--border-md); }
+  .plan-badge.freemium .pip { background: var(--ink-3); }
+  .plan-badge.standard { background: #EEF2FF; color: #4338CA; border: 1px solid #C7D2FE; }
+  .plan-badge.standard .pip { background: #4338CA; }
+  .plan-badge.premium  { background: var(--blue-dim); color: var(--blue); border: 1px solid var(--blue-mid); }
+  .plan-badge.premium  .pip { background: var(--blue); }
+
+  /* ── Phone shell ── */
+  .phone {
+    width: 100%; max-width: 320px;
+    background: #1a1a24;
+    border-radius: 38px;
+    padding: 9px;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.12), var(--shadow-lg);
+  }
+  .phone.featured { box-shadow: 0 0 0 2px var(--blue), 0 16px 50px rgba(43,47,245,0.18); }
+  .phone-screen {
+    background: var(--surface-2);
+    border-radius: 30px;
+    overflow: hidden;
+    min-height: 640px;
+    display: flex;
+    flex-direction: column;
+  }
+  .phone-notch {
+    height: 24px; background: #0D0D12;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 0 0 16px 16px; margin: 0 55px; flex-shrink: 0;
+  }
+  .phone-notch-bar { width: 70px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+  /* ── App nav ── */
+  .app-nav {
+    background: var(--surface); padding: 10px 14px 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .app-nav-logo { display: flex; align-items: center; gap: 6px; }
+  .app-nav-mark { width: 20px; height: 20px; position: relative; }
+  .app-nav-mark .d { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); position: absolute; top: 1px; left: 1px; }
+  .app-nav-mark .s { width: 9px; height: 15px; border-radius: 4px; background: var(--blue); position: absolute; bottom: 0; left: 6px; transform: rotate(-15deg); }
+  .app-nav-word { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .app-nav-right { display: flex; align-items: center; gap: 6px; }
+  .plan-pill { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 8px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .plan-pill.free { background: var(--surface-3); color: var(--ink-3); }
+  .plan-pill.std  { background: #EEF2FF; color: #4338CA; }
+  .plan-pill.prem { background: var(--blue-dim); color: var(--blue); }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 600; }
+  .avatar.free { background: var(--surface-3); color: var(--ink-3); }
+  .avatar.std  { background: #EEF2FF; color: #4338CA; }
+  .avatar.prem { background: var(--blue-dim); color: var(--blue); }
+
+  /* ── Top tab bar ── */
+  .tab-bar { background: var(--surface); display: flex; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+  .tab-bar::-webkit-scrollbar { display: none; }
+  .tab { flex-shrink: 0; padding: 8px 11px 7px; font-size: 10px; font-weight: 500; color: var(--ink-3); cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; white-space: nowrap; user-select: none; }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab.locked { opacity: 0.38; cursor: default; }
+
+  /* ── Screen ── */
+  .screen-body { flex: 1; overflow-y: auto; padding: 12px; scrollbar-width: none; }
+  .screen-body::-webkit-scrollbar { display: none; }
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp .2s ease; }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+
+  /* ── Cards ── */
+  .card { background: var(--surface); border-radius: 10px; padding: 12px; margin-bottom: 9px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+  .card-title { font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 2px; }
+  .card-sub   { font-size: 10px; color: var(--ink-3); margin-bottom: 8px; line-height: 1.5; }
+  .section-label { font-size: 9px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.07em; margin: 10px 0 5px; }
+
+  /* ── Locked overlay ── */
+  .locked-card { background: var(--surface); border-radius: 10px; padding: 12px; margin-bottom: 9px; border: 1px dashed var(--border-md); position: relative; overflow: hidden; min-height: 72px; }
+  .locked-card::after { content: ''; position: absolute; inset: 0; background: rgba(245,245,250,0.75); backdrop-filter: blur(2px); }
+  .locked-overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; z-index: 2; text-align: center; padding: 12px; }
+  .lock-icon { font-size: 16px; }
+  .lock-text { font-size: 10px; font-weight: 600; color: var(--ink-2); }
+  .lock-sub  { font-size: 9px; color: var(--ink-3); }
+  .upgrade-btn { margin-top: 5px; padding: 5px 12px; background: var(--blue); color: #fff; border: none; border-radius: 16px; font-size: 10px; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .15s; }
+  .upgrade-btn:hover { background: var(--blue-dark); }
+
+  /* ── Badges ── */
+  .badge { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 8px; font-size: 9px; font-weight: 600; }
+  .badge-green { background: var(--green-dim); color: #047857; }
+  .badge-amber { background: var(--amber-dim); color: #92400E; }
+  .badge-blue  { background: var(--blue-dim);  color: var(--blue); }
+  .badge-gray  { background: var(--surface-3); color: var(--ink-3); }
+
+  /* ── KV rows ── */
+  .kv-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 11px; }
+  .kv-row:last-child { border-bottom: none; }
+  .kv-label { color: var(--ink-3); }
+  .kv-val   { font-weight: 500; color: var(--ink); }
+
+  /* ── Progress ── */
+  .progress-track { height: 4px; background: var(--surface-3); border-radius: 2px; overflow: hidden; margin: 7px 0 3px; }
+  .progress-fill  { height: 100%; background: var(--blue); border-radius: 2px; }
+  .progress-fill.green { background: var(--green); }
+  .progress-label { font-size: 9px; color: var(--ink-3); }
+
+  /* ── Steps ── */
+  .step { display: flex; gap: 8px; margin-bottom: 10px; align-items: flex-start; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; margin-top: 1px; }
+  .step-num.done   { background: var(--blue); color: #fff; }
+  .step-num.active { background: var(--amber-dim); color: #92400E; }
+  .step-num.todo   { background: var(--surface-3); color: var(--ink-3); }
+  .step-title { font-size: 11px; font-weight: 600; margin-bottom: 1px; color: var(--ink); }
+  .step-sub   { font-size: 10px; color: var(--ink-3); line-height: 1.4; }
+
+  /* ── Fee rows ── */
+  .fee-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 11px; }
+  .fee-row:last-child { border-bottom: none; }
+  .fee-name { color: var(--ink-2); display: flex; align-items: center; gap: 5px; }
+  .fee-total { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 0; margin-top: 4px; border-top: 1px solid var(--border-md); font-size: 12px; font-weight: 600; }
+
+  /* ── Docs ── */
+  .doc-item { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .doc-item:last-child { border-bottom: none; }
+  .doc-icon-wrap { width: 28px; height: 28px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .doc-name { font-size: 11px; font-weight: 500; }
+  .doc-meta { font-size: 9px; color: var(--ink-3); margin-top: 1px; }
+  .doc-tag  { margin-left: auto; flex-shrink: 0; font-size: 9px; padding: 2px 6px; border-radius: 4px; background: var(--surface-3); color: var(--ink-3); font-weight: 500; }
+
+  /* ── Upload zone ── */
+  .upload-zone { border: 1.5px dashed var(--border-md); border-radius: 10px; padding: 14px; text-align: center; color: var(--ink-3); font-size: 11px; cursor: pointer; transition: all .15s; margin-bottom: 10px; }
+  .upload-zone:hover { background: var(--surface-3); border-color: var(--blue); color: var(--blue); }
+  .upload-icon { font-size: 20px; display: block; margin-bottom: 3px; }
+
+  /* ── Support ── */
+  .support-item { display: flex; gap: 8px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .support-item:last-child { border-bottom: none; }
+  .support-icon-wrap { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+  .support-title { font-size: 11px; font-weight: 600; color: var(--ink); margin-bottom: 1px; }
+  .support-desc  { font-size: 10px; color: var(--ink-3); line-height: 1.4; }
+
+  /* ── Risk card ── */
+  .risk-card { border-radius: 10px; padding: 12px; margin-bottom: 9px; border: 1px solid rgba(0,192,127,0.3); background: var(--green-dim); }
+  .risk-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .risk-score { font-size: 26px; font-weight: 600; color: #047857; }
+
+  /* ── Ad banner ── */
+  .ad-banner { background: #F8F8FF; border: 1px solid var(--blue-mid); border-radius: 8px; padding: 8px 10px; margin-bottom: 9px; display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--ink-2); }
+  .ad-label  { font-size: 8px; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 4px; background: var(--surface-3); border-radius: 3px; flex-shrink: 0; }
+  .ad-cta    { font-size: 10px; font-weight: 600; color: var(--blue); cursor: pointer; flex-shrink: 0; }
+
+  /* ── Stats grid ── */
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 9px; }
+  .stat-card { background: var(--surface); border-radius: 8px; padding: 9px 11px; border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+  .stat-num   { font-size: 18px; font-weight: 600; color: var(--ink); }
+  .stat-label { font-size: 9px; color: var(--ink-3); margin-top: 1px; }
+
+  /* ── Warn card ── */
+  .warn-card { background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.3); border-radius: 10px; padding: 10px 12px; margin-bottom: 9px; }
+  .warn-title { font-size: 11px; font-weight: 600; color: #78350F; margin-bottom: 2px; }
+  .warn-desc  { font-size: 10px; color: #92400E; line-height: 1.4; }
+
+  /* ── Timestamp badge ── */
+  .ts-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 500; color: #047857; background: var(--green-dim); padding: 2px 7px; border-radius: 5px; font-family: 'DM Mono', monospace; }
+
+  /* ── Buttons ── */
+  .btn { display: inline-flex; align-items: center; gap: 4px; padding: 7px 12px; border-radius: 8px; font-size: 11px; font-weight: 500; cursor: pointer; border: 1px solid var(--border-md); background: var(--surface); color: var(--ink-2); font-family: 'DM Sans', sans-serif; transition: all .15s; }
+  .btn:hover { background: var(--surface-3); }
+  .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-blue:hover { background: var(--blue-dark); }
+  .btn-row { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+
+  /* ── Bottom nav ── */
+  .bottom-nav { background: var(--surface); border-top: 1px solid var(--border); display: flex; padding: 5px 0 8px; flex-shrink: 0; }
+  .bottom-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 8px; font-weight: 500; color: var(--ink-3); cursor: pointer; transition: color .15s; padding: 3px 0; user-select: none; }
+  .bottom-tab.active { color: var(--blue); }
+  .bottom-tab svg { width: 20px; height: 20px; }
+  .bottom-tab.active svg path,
+  .bottom-tab.active svg circle,
+  .bottom-tab.active svg polyline,
+  .bottom-tab.active svg rect { stroke: var(--blue); }
+
+  /* ── Plan comparison table ── */
+  .compare-section { margin-top: 40px; }
+  .compare-heading { font-size: 18px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .compare-sub { font-size: 13px; color: var(--ink-3); margin-bottom: 20px; }
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .compare-col { border-radius: 14px; padding: 18px; border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .compare-col.featured { border-color: var(--blue); background: var(--blue-dim); box-shadow: 0 4px 20px rgba(43,47,245,0.12); }
+  .compare-plan  { font-size: 11px; font-weight: 600; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 2px; }
+  .compare-col.featured .compare-plan { color: var(--blue); }
+  .compare-price { font-size: 22px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+  .compare-price span { font-size: 11px; font-weight: 400; color: var(--ink-3); }
+  .compare-feature { display: flex; align-items: flex-start; gap: 7px; font-size: 11px; color: var(--ink-2); margin-bottom: 5px; line-height: 1.4; }
+  .chk { color: var(--green); flex-shrink: 0; font-weight: 700; }
+  .crs { color: #D1D5DB; flex-shrink: 0; font-weight: 700; }
+
+  @media (max-width: 800px) {
+    .phones-row { grid-template-columns: 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- Header -->
+  <div class="stage-header">
+    <div class="brand-logo">
+      <div class="brand-mark"><div class="dot"></div><div class="slash"></div></div>
+      <div class="brand-wordmark">RentShield</div>
+    </div>
+    <div class="stage-meta">Interactive Prototype · v0.3 · May 2026</div>
+  </div>
+
+  <!-- SVG icon sprites (brand-style: circle-outlined, dark blue fill) -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <!-- Home icon: circle + house silhouette -->
+      <symbol id="ico-home" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="#2B2FF5"/>
+        <path d="M7 13.5L12 9l5 4.5V18H15v-3h-6v3H7v-4.5z" fill="#fff"/>
+      </symbol>
+      <!-- Takeover / checkmark: circle + tick -->
+      <symbol id="ico-check" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="#2B2FF5"/>
+        <polyline points="7.5,12 10.5,15 16.5,9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <!-- Docs: circle + document pages -->
+      <symbol id="ico-docs" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="#2B2FF5"/>
+        <rect x="8.5" y="7" width="5.5" height="7" rx="1" fill="#fff"/>
+        <rect x="10" y="8.5" width="5.5" height="7" rx="1" fill="rgba(255,255,255,0.6)" stroke="#fff" stroke-width="0.5"/>
+      </symbol>
+      <!-- Shield: circle + shield shape -->
+      <symbol id="ico-shield" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="#2B2FF5"/>
+        <path d="M12 7l4.5 2v3.5c0 2.5-2 4-4.5 5-2.5-1-4.5-2.5-4.5-5V9L12 7z" fill="#fff"/>
+      </symbol>
+      <!-- Fees / chart bar -->
+      <symbol id="ico-fees" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="11" fill="#2B2FF5"/>
+        <rect x="7.5" y="13" width="2" height="4" rx="0.5" fill="#fff"/>
+        <rect x="11"   y="10" width="2" height="7" rx="0.5" fill="#fff"/>
+        <rect x="14.5" y="8"  width="2" height="9" rx="0.5" fill="#fff"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- THREE PHONES ROW -->
+  <div class="phones-row">
+
+    <!-- ═══════════ FREEMIUM ═══════════ -->
+    <div class="phone-col">
+      <div class="plan-badge freemium"><div class="pip"></div>Freemium · Free</div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+          <div class="app-nav">
+            <div class="app-nav-logo">
+              <div class="app-nav-mark"><div class="d"></div><div class="s"></div></div>
+              <div class="app-nav-word">RentShield</div>
+            </div>
+            <div class="app-nav-right">
+              <div class="plan-pill free">Free</div>
+              <div class="avatar free">LS</div>
+            </div>
+          </div>
+          <div class="tab-bar" id="free-tabs">
+            <div class="tab active" data-plan="free" data-screen="contract">Contract</div>
+            <div class="tab" data-plan="free" data-screen="takeover">Takeover</div>
+            <div class="tab locked">Fees 🔒</div>
+            <div class="tab locked">Docs 🔒</div>
+            <div class="tab locked">Support 🔒</div>
+          </div>
+          <div class="screen-body">
+            <!-- Ad always visible on freemium -->
+            <div class="ad-banner">
+              <div class="ad-label">Ad</div>
+              <div style="flex:1">Moving to Germany? Get expat insurance from <strong>HanseMerkur</strong></div>
+              <div class="ad-cta">Learn →</div>
+            </div>
+
+            <!-- CONTRACT -->
+            <div class="screen active" id="free-contract">
+              <div class="card" style="border-left:3px solid var(--blue); border-radius:0 10px 10px 0;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px">
+                  <div><div class="card-title">Musterstraße 12, Frankfurt</div><div class="card-sub" style="margin:0">Landlord: Klaus Müller</div></div>
+                  <span class="badge badge-green">Active</span>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">Contract details</div>
+                <div class="kv-row"><span class="kv-label">Monthly rent</span><span class="kv-val">820 €</span></div>
+                <div class="kv-row"><span class="kv-label">Deposit</span><span class="kv-val">1,640 €</span></div>
+                <div class="kv-row"><span class="kv-label">Start date</span><span class="kv-val">01 Sep 2024</span></div>
+                <div class="kv-row"><span class="kv-label">End date</span><span class="kv-val">31 Aug 2026</span></div>
+                <div class="kv-row"><span class="kv-label">Days to renewal</span><span class="kv-val" style="color:#92400E;font-weight:600">62 days</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+                <div class="progress-label">Contract progress: 68%</div>
+              </div>
+              <div class="warn-card">
+                <div class="warn-title">⚠ Renewal approaching</div>
+                <div class="warn-desc">Written notice required by 31 May 2026 under §573c BGB.</div>
+              </div>
+              <p class="section-label">Free plan · 1 contract only</p>
+              <div class="locked-card" style="min-height:64px">
+                <div class="card-title" style="color:var(--ink-3)">Document vault</div>
+                <div class="locked-overlay">
+                  <div class="lock-icon">🔒</div>
+                  <div class="lock-text">Standard or Premium</div>
+                  <button class="upgrade-btn">Upgrade from 4.99 €</button>
+                </div>
+              </div>
+              <div class="locked-card" style="min-height:64px">
+                <div class="card-title" style="color:var(--ink-3)">Deposit guarantee docs</div>
+                <div class="locked-overlay">
+                  <div class="lock-icon">🔒</div>
+                  <div class="lock-text">Standard or Premium</div>
+                  <button class="upgrade-btn">Upgrade from 4.99 €</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAKEOVER -->
+            <div class="screen" id="free-takeover">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <div class="card-title">Move-in checklist</div>
+                  <div class="ts-badge">🕐 Timestamped</div>
+                </div>
+                <div class="step">
+                  <div class="step-num done">✓</div>
+                  <div><div class="step-title">Scan contract</div><div class="step-sub">01 Sep 2024 · SHA-256 stored</div></div>
+                </div>
+                <div class="step">
+                  <div class="step-num done">✓</div>
+                  <div><div class="step-title">Room photos (14)</div><div class="step-sub">Geo-tagged · 01 Sep 2024</div></div>
+                </div>
+                <div class="step">
+                  <div class="step-num active">3</div>
+                  <div><div class="step-title">Damage identification</div><div class="step-sub" style="color:#92400E">2 items flagged</div></div>
+                </div>
+                <div class="step" style="margin-bottom:0">
+                  <div class="step-num todo">4</div>
+                  <div><div class="step-title">Anmeldung upload</div><div class="step-sub">Locked on Free — upgrade for full flow</div></div>
+                </div>
+              </div>
+              <div class="warn-card">
+                <div class="warn-title">2 pre-existing damages logged</div>
+                <div class="warn-desc">Bathroom tile crack · Bedroom door scuff</div>
+              </div>
+              <div class="locked-card" style="min-height:60px">
+                <div class="card-title" style="color:var(--ink-3)">Deposit confirmation stamp</div>
+                <div class="locked-overlay">
+                  <div class="lock-icon">🔒</div><div class="lock-text">Standard or Premium</div>
+                  <button class="upgrade-btn">Upgrade from 4.99 €</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom nav -->
+          <div class="bottom-nav" id="free-bottom">
+            <div class="bottom-tab active" onclick="switchTab('free','contract');setBA('free',0)">
+              <svg><use href="#ico-home"/></svg><span>Home</span>
+            </div>
+            <div class="bottom-tab" onclick="switchTab('free','takeover');setBA('free',1)">
+              <svg><use href="#ico-check"/></svg><span>Takeover</span>
+            </div>
+            <div class="bottom-tab" style="opacity:0.35;cursor:default">
+              <svg><use href="#ico-docs"/></svg><span>Docs</span>
+            </div>
+            <div class="bottom-tab" style="opacity:0.35;cursor:default">
+              <svg><use href="#ico-shield"/></svg><span>Support</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /freemium col -->
+
+
+    <!-- ═══════════ STANDARD ═══════════ -->
+    <div class="phone-col">
+      <div class="plan-badge standard"><div class="pip"></div>Standard · 4.99 € / use</div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+          <div class="app-nav">
+            <div class="app-nav-logo">
+              <div class="app-nav-mark"><div class="d"></div><div class="s"></div></div>
+              <div class="app-nav-word">RentShield</div>
+            </div>
+            <div class="app-nav-right">
+              <div class="plan-pill std">Standard</div>
+              <div class="avatar std">LS</div>
+            </div>
+          </div>
+          <div class="tab-bar" id="std-tabs">
+            <div class="tab active" data-plan="std" data-screen="contract">Contract</div>
+            <div class="tab" data-plan="std" data-screen="takeover">Takeover</div>
+            <div class="tab locked">Fees 🔒</div>
+            <div class="tab" data-plan="std" data-screen="docs">Docs</div>
+            <div class="tab" data-plan="std" data-screen="support">Support</div>
+          </div>
+          <div class="screen-body">
+            <div class="ad-banner" id="std-ad">
+              <div class="ad-label">Ad</div>
+              <div style="flex:1">Expat liability insurance from <strong>HanseMerkur</strong></div>
+              <div class="ad-cta">Learn →</div>
+            </div>
+
+            <!-- CONTRACT -->
+            <div class="screen active" id="std-contract">
+              <div class="card" style="border-left:3px solid var(--blue);border-radius:0 10px 10px 0;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px">
+                  <div><div class="card-title">Musterstraße 12, Frankfurt</div><div class="card-sub" style="margin:0">Landlord: Klaus Müller</div></div>
+                  <span class="badge badge-green">Active</span>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">Contract details</div>
+                <div class="kv-row"><span class="kv-label">Monthly rent</span><span class="kv-val">820 €</span></div>
+                <div class="kv-row"><span class="kv-label">Deposit</span><span class="kv-val">1,640 €</span></div>
+                <div class="kv-row"><span class="kv-label">End date</span><span class="kv-val">31 Aug 2026</span></div>
+                <div class="kv-row"><span class="kv-label">Days to renewal</span><span class="kv-val" style="color:#92400E;font-weight:600">62 days</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+                <div class="progress-label">Contract progress: 68%</div>
+              </div>
+              <div class="warn-card">
+                <div class="warn-title">⚠ Renewal approaching</div>
+                <div class="warn-desc">Written notice required by 31 May 2026.</div>
+              </div>
+              <div class="card">
+                <div class="card-title">Contact persons</div>
+                <div class="kv-row"><span class="kv-label">Landlord</span><span class="kv-val">+49 69 1234567</span></div>
+                <div class="kv-row" style="border:none"><span class="kv-label">Utilities</span><span class="kv-val">Stadtwerke FFM</span></div>
+              </div>
+              <p class="section-label">Standard · 1 contract</p>
+              <div class="locked-card" style="min-height:64px">
+                <div class="card-title" style="color:var(--ink-3)">Fees & maintenance</div>
+                <div class="locked-overlay">
+                  <div class="lock-icon">🔒</div><div class="lock-text">Premium only</div>
+                  <button class="upgrade-btn">Upgrade — 9.99 €</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAKEOVER -->
+            <div class="screen" id="std-takeover">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <div class="card-title">Move-in checklist</div>
+                  <div class="ts-badge">🕐 Timestamped</div>
+                </div>
+                <div class="step"><div class="step-num done">✓</div><div><div class="step-title">Scan contract</div><div class="step-sub">01 Sep 2024 · SHA-256 stored</div></div></div>
+                <div class="step"><div class="step-num done">✓</div><div><div class="step-title">Deposit confirmation</div><div class="step-sub">1,640 € · Bank receipt stamped</div></div></div>
+                <div class="step"><div class="step-num done">✓</div><div><div class="step-title">Room photos (14)</div><div class="step-sub">Geo-tagged · 01 Sep 2024</div></div></div>
+                <div class="step"><div class="step-num active">4</div><div><div class="step-title">Damage identification</div><div class="step-sub" style="color:#92400E">2 items flagged</div></div></div>
+                <div class="step" style="margin-bottom:0"><div class="step-num todo">5</div><div><div class="step-title">Anmeldung upload</div><div class="step-sub">Upload when received</div></div></div>
+              </div>
+              <div class="warn-card">
+                <div class="warn-title">2 pre-existing damages logged</div>
+                <div class="warn-desc">Bathroom tile crack · Bedroom door scuff</div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-blue">Add damage photo</button>
+                <button class="btn">Notify landlord</button>
+              </div>
+            </div>
+
+            <!-- DOCS -->
+            <div class="screen" id="std-docs">
+              <div class="upload-zone"><span class="upload-icon">☁</span>Tap to upload document</div>
+              <div class="card">
+                <div class="doc-item"><div class="doc-icon-wrap" style="background:#EEF2FF">📄</div><div><div class="doc-name">Mietvertrag_signed.pdf</div><div class="doc-meta">01 Sep 2024 · <span style="color:#047857">Timestamped</span></div></div><div class="doc-tag">Contract</div></div>
+                <div class="doc-item"><div class="doc-icon-wrap" style="background:#FEF9C3">📸</div><div><div class="doc-name">move_in_photos.zip</div><div class="doc-meta">01 Sep 2024 · <span style="color:#047857">Geo-tagged</span></div></div><div class="doc-tag">Photos</div></div>
+                <div class="doc-item"><div class="doc-icon-wrap" style="background:#F0FDF4">🧾</div><div><div class="doc-name">deposit_transfer.pdf</div><div class="doc-meta">02 Sep 2024 · <span style="color:#047857">Timestamped</span></div></div><div class="doc-tag">Deposit</div></div>
+                <div class="doc-item" style="border:none"><div class="doc-icon-wrap" style="background:#F0F9FF">🪪</div><div><div class="doc-name">Anmeldebestätigung.pdf</div><div class="doc-meta">10 Sep 2024</div></div><div class="doc-tag">Anmeldung</div></div>
+              </div>
+            </div>
+
+            <!-- SUPPORT -->
+            <div class="screen" id="std-support">
+              <div class="stats-grid">
+                <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Open requests</div></div>
+                <div class="stat-card"><div class="stat-num" style="color:var(--blue)">12</div><div class="stat-label">Resolved</div></div>
+              </div>
+              <div class="card">
+                <div class="support-item"><div class="support-icon-wrap" style="background:#EEF2FF">📋</div><div><div class="support-title">Anmeldung guide</div><div class="support-desc">Step-by-step Frankfurt registration</div></div></div>
+                <div class="support-item"><div class="support-icon-wrap" style="background:#F0FDF4">🗝</div><div><div class="support-title">Key handover checklist</div><div class="support-desc">Document keys received and when</div></div></div>
+                <div class="support-item" style="border:none"><div class="support-icon-wrap" style="background:#FEF3C7">⚖️</div><div><div class="support-title">Legal support (basic)</div><div class="support-desc">First consult included</div></div></div>
+              </div>
+              <div class="locked-card" style="min-height:68px">
+                <div class="card-title" style="color:var(--ink-3)">Landlord risk score</div>
+                <div class="locked-overlay">
+                  <div class="lock-icon">🔒</div><div class="lock-text">Premium only</div>
+                  <button class="upgrade-btn">Upgrade — 9.99 €</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom nav -->
+          <div class="bottom-nav" id="std-bottom">
+            <div class="bottom-tab active" onclick="switchTab('std','contract');setBA('std',0)"><svg><use href="#ico-home"/></svg><span>Home</span></div>
+            <div class="bottom-tab" onclick="switchTab('std','takeover');setBA('std',1)"><svg><use href="#ico-check"/></svg><span>Takeover</span></div>
+            <div class="bottom-tab" onclick="switchTab('std','docs');setBA('std',2)"><svg><use href="#ico-docs"/></svg><span>Docs</span></div>
+            <div class="bottom-tab" onclick="switchTab('std','support');setBA('std',3)"><svg><use href="#ico-shield"/></svg><span>Support</span></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /standard col -->
+
+
+    <!-- ═══════════ PREMIUM ═══════════ -->
+    <div class="phone-col">
+      <div class="plan-badge premium"><div class="pip"></div>Premium · 9.99 € / use</div>
+      <div class="phone featured">
+        <div class="phone-screen">
+          <div class="phone-notch"><div class="phone-notch-bar"></div></div>
+          <div class="app-nav">
+            <div class="app-nav-logo">
+              <div class="app-nav-mark"><div class="d"></div><div class="s"></div></div>
+              <div class="app-nav-word">RentShield</div>
+            </div>
+            <div class="app-nav-right">
+              <div class="plan-pill prem">Premium</div>
+              <div class="avatar prem">LS</div>
+            </div>
+          </div>
+          <div class="tab-bar" id="prem-tabs">
+            <div class="tab active" data-plan="prem" data-screen="contract">Contract</div>
+            <div class="tab" data-plan="prem" data-screen="takeover">Takeover</div>
+            <div class="tab" data-plan="prem" data-screen="fees">Fees</div>
+            <div class="tab" data-plan="prem" data-screen="docs">Docs</div>
+            <div class="tab" data-plan="prem" data-screen="support">Support</div>
+          </div>
+          <div class="screen-body">
+
+            <!-- CONTRACT -->
+            <div class="screen active" id="prem-contract">
+              <div class="card" style="border-left:3px solid var(--blue);border-radius:0 10px 10px 0;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px">
+                  <div><div class="card-title">Musterstraße 12, Frankfurt</div><div class="card-sub" style="margin:0">Landlord: Klaus Müller</div></div>
+                  <span class="badge badge-green">Active</span>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-title">Contract details</div>
+                <div class="kv-row"><span class="kv-label">Monthly rent</span><span class="kv-val">820 €</span></div>
+                <div class="kv-row"><span class="kv-label">Deposit</span><span class="kv-val">1,640 €</span></div>
+                <div class="kv-row"><span class="kv-label">End date</span><span class="kv-val">31 Aug 2026</span></div>
+                <div class="kv-row"><span class="kv-label">Days to renewal</span><span class="kv-val" style="color:#92400E;font-weight:600">62 days</span></div>
+                <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+                <div class="progress-label">Contract progress: 68%</div>
+              </div>
+              <div class="warn-card">
+                <div class="warn-title">⚠ Renewal approaching</div>
+                <div class="warn-desc">Written notice required by 31 May 2026.</div>
+              </div>
+              <div class="card">
+                <div class="card-title">Contact persons</div>
+                <div class="kv-row"><span class="kv-label">Landlord</span><span class="kv-val">Klaus Müller</span></div>
+                <div class="kv-row"><span class="kv-label">Utilities</span><span class="kv-val">Stadtwerke FFM</span></div>
+                <div class="kv-row" style="border:none"><span class="kv-label">Emergency</span><span class="kv-val">Hausverwaltung</span></div>
+              </div>
+            </div>
+
+            <!-- TAKEOVER -->
+            <div class="screen" id="prem-takeover">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                  <div class="card-title">Move-in checklist</div>
+                  <div class="ts-badge">🕐 Timestamped</div>
+                </div>
+                <div class="step"><div class="step-num done">✓</div><div><div class="step-title">Scan contract</div><div class="step-sub">01 Sep 2024 · SHA-256 stored</div></div></div>
+                <div class="step"><div class="step-num done">✓</div><div><div class="step-title">Deposit confirmation</div><div class="step-sub">1,640 € · Bank receipt stamped</div></div></div>
+                <div class="step"><div class="step-num done">✓</div><div><div class="step-title">Room photos (14)</div><div class="step-sub">Geo-tagged · 01 Sep 2024</div></div></div>
+                <div class="step"><div class="step-num active">4</div><div><div class="step-title">Damage identification</div><div class="step-sub" style="color:#92400E">2 items flagged</div></div></div>
+                <div class="step" style="margin-bottom:0"><div class="step-num todo">5</div><div><div class="step-title">Anmeldung upload</div><div class="step-sub">Upload when received</div></div></div>
+              </div>
+              <div class="warn-card">
+                <div class="warn-title">2 pre-existing damages logged</div>
+                <div class="warn-desc">Bathroom tile crack · Bedroom door scuff</div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-blue">Add damage photo</button>
+                <button class="btn">Notify landlord</button>
+              </div>
+            </div>
+
+            <!-- FEES -->
+            <div class="screen" id="prem-fees">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                <p class="section-label" style="margin:0">Nebenkosten 2025</p>
+                <span class="badge badge-green">Tax ready</span>
+              </div>
+              <div class="card">
+                <div class="fee-row"><span class="fee-name">💧 Water</span><span>312 €</span></div>
+                <div class="fee-row"><span class="fee-name">⚡ Electricity</span><span>528 €</span></div>
+                <div class="fee-row"><span class="fee-name">🗑 Waste disposal</span><span>84 €</span></div>
+                <div class="fee-row"><span class="fee-name">🏢 Building cleaning</span><span>156 €</span></div>
+                <div class="fee-row" style="border:none"><span class="fee-name">🌿 Garden</span><span>72 €</span></div>
+                <div class="fee-total"><span>Total Nebenkosten</span><span>1,152 €</span></div>
+              </div>
+              <p class="section-label">Maintenance log</p>
+              <div class="card">
+                <div class="doc-item"><div class="doc-icon-wrap" style="background:#F0FDF4">🔧</div><div style="flex:1"><div class="doc-name">Heater not working</div><div class="doc-meta">15 Jan → Fixed 18 Jan</div></div><span class="badge badge-green">Done</span></div>
+                <div class="doc-item" style="border:none"><div class="doc-icon-wrap" style="background:#FEF3C7">🚰</div><div style="flex:1"><div class="doc-name">Leaky kitchen tap</div><div class="doc-meta">03 May · Plumber: 12 May</div></div><span class="badge badge-amber">Pending</span></div>
+              </div>
+              <div class="btn-row">
+                <button class="btn btn-blue">Export PDF for taxes</button>
+                <button class="btn">Report issue</button>
+              </div>
+            </div>
+
+            <!-- DOCS -->
+            <div class="screen" id="prem-docs">
+              <div class="upload-zone"><span class="upload-icon">☁</span>Tap to upload document</div>
+              <div class="card">
+                <div class="doc-item"><div class="doc-icon-wrap" style="background:#EEF2FF">📄</div><div><div class="doc-name">Mietvertrag_signed.pdf</div><div class="doc-meta">01 Sep 2024 · <span style="color:#047857">Timestamped</span></div></div><div class="doc-tag">Contract</div></div>
+                <div class="doc-item"><div class="doc-icon-wrap" style="background:#FEF9C3">📸</div><div><div class="doc-name">move_in_photos.zip</div><div class="doc-meta">01 Sep 2024 · <span style="color:#047857">Geo-tagged</span></div></div><div class="doc-tag">Photos</div></div>
+                <div class="doc-item"><div class="doc-icon-wrap" style="background:#F0FDF4">🧾</div><div><div class="doc-name">deposit_transfer.pdf</div><div class="doc-meta">02 Sep 2024 · <span style="color:#047857">Timestamped</span></div></div><div class="doc-tag">Deposit</div></div>
+                <div class="doc-item"><div class="doc-icon-wrap" style="background:#FFF7ED">📊</div><div><div class="doc-name">Betriebskosten_2024.pdf</div><div class="doc-meta">Jan 2025 · 0.8 MB</div></div><div class="doc-tag">Fees</div></div>
+                <div class="doc-item" style="border:none"><div class="doc-icon-wrap" style="background:#F0F9FF">🪪</div><div><div class="doc-name">Anmeldebestätigung.pdf</div><div class="doc-meta">10 Sep 2024 · <span style="color:#047857">Timestamped</span></div></div><div class="doc-tag">Anmeldung</div></div>
+              </div>
+            </div>
+
+            <!-- SUPPORT -->
+            <div class="screen" id="prem-support">
+              <div class="stats-grid">
+                <div class="stat-card"><div class="stat-num">3</div><div class="stat-label">Open requests</div></div>
+                <div class="stat-card"><div class="stat-num" style="color:var(--blue)">12</div><div class="stat-label">Resolved</div></div>
+              </div>
+              <div class="risk-card">
+                <div class="risk-top">
+                  <div><div class="card-title" style="color:#064E3B">Klaus Müller · Low risk</div><div style="font-size:10px;color:#047857;margin-top:2px">3 verified rentals · No disputes</div></div>
+                  <div class="risk-score">87</div>
+                </div>
+                <div class="progress-track"><div class="progress-fill green" style="width:87%"></div></div>
+                <div class="progress-label" style="color:#047857">Risk score / 100 — updated monthly</div>
+              </div>
+              <div class="card">
+                <div class="support-item"><div class="support-icon-wrap" style="background:#EEF2FF">📋</div><div><div class="support-title">Anmeldung guide</div><div class="support-desc">Step-by-step Frankfurt registration</div></div></div>
+                <div class="support-item"><div class="support-icon-wrap" style="background:#F0FDF4">🗝</div><div><div class="support-title">Key handover checklist</div><div class="support-desc">Document keys received and when</div></div></div>
+                <div class="support-item"><div class="support-icon-wrap" style="background:#FEF3C7">⚖️</div><div><div class="support-title">Legal support (full)</div><div class="support-desc">Tenant lawyer — first consult included</div></div></div>
+                <div class="support-item" style="border:none"><div class="support-icon-wrap" style="background:#FEE2E2">🛡</div><div><div class="support-title">Insurance claim</div><div class="support-desc">Deposit protection or liability claim</div></div></div>
+              </div>
+            </div>
+
+          </div><!-- /screen-body -->
+
+          <!-- Bottom nav -->
+          <div class="bottom-nav" id="prem-bottom">
+            <div class="bottom-tab active" onclick="switchTab('prem','contract');setBA('prem',0)"><svg><use href="#ico-home"/></svg><span>Home</span></div>
+            <div class="bottom-tab" onclick="switchTab('prem','takeover');setBA('prem',1)"><svg><use href="#ico-check"/></svg><span>Takeover</span></div>
+            <div class="bottom-tab" onclick="switchTab('prem','fees');setBA('prem',2)"><svg><use href="#ico-fees"/></svg><span>Fees</span></div>
+            <div class="bottom-tab" onclick="switchTab('prem','docs');setBA('prem',3)"><svg><use href="#ico-docs"/></svg><span>Docs</span></div>
+            <div class="bottom-tab" onclick="switchTab('prem','support');setBA('prem',4)"><svg><use href="#ico-shield"/></svg><span>Support</span></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /premium col -->
+
+  </div><!-- /phones-row -->
+
+
+  <!-- PLAN COMPARISON TABLE -->
+  <div class="compare-section">
+    <div class="compare-heading">Plan comparison</div>
+    <div class="compare-sub">All plans · GDPR-compliant EU storage · Cancel anytime</div>
+    <div class="compare-grid">
+
+      <div class="compare-col">
+        <div class="compare-plan">Freemium</div>
+        <div class="compare-price">Free <span></span></div>
+        <div class="compare-feature"><span class="chk">✓</span>1 accommodation managed</div>
+        <div class="compare-feature"><span class="chk">✓</span>Archive contract & damage</div>
+        <div class="compare-feature"><span class="chk">✓</span>Timestamped takeover</div>
+        <div class="compare-feature"><span class="crs">✗</span>Deposit guarantee docs</div>
+        <div class="compare-feature"><span class="crs">✗</span>Document vault</div>
+        <div class="compare-feature"><span class="crs">✗</span>Legal support</div>
+        <div class="compare-feature"><span class="crs">✗</span>Fees & Nebenkosten log</div>
+        <div class="compare-feature"><span class="crs">✗</span>Maintenance management</div>
+        <div class="compare-feature"><span class="crs">✗</span>Landlord risk score</div>
+        <div class="compare-feature" style="color:#EF4444"><span style="color:#EF4444;font-weight:700">!</span>In-app ads shown</div>
+      </div>
+
+      <div class="compare-col">
+        <div class="compare-plan">Standard</div>
+        <div class="compare-price">4.99 € <span>/ use</span></div>
+        <div class="compare-feature"><span class="chk">✓</span>1 contract managed</div>
+        <div class="compare-feature"><span class="chk">✓</span>Deposit guarantee docs</div>
+        <div class="compare-feature"><span class="chk">✓</span>Timestamped takeover</div>
+        <div class="compare-feature"><span class="chk">✓</span>Document vault</div>
+        <div class="compare-feature"><span class="chk">✓</span>Legal support (basic)</div>
+        <div class="compare-feature"><span class="crs">✗</span>Fees & Nebenkosten log</div>
+        <div class="compare-feature"><span class="crs">✗</span>Maintenance management</div>
+        <div class="compare-feature"><span class="crs">✗</span>Landlord risk score</div>
+        <div class="compare-feature" style="color:#EF4444"><span style="color:#EF4444;font-weight:700">!</span>In-app ads shown</div>
+      </div>
+
+      <div class="compare-col featured">
+        <div class="compare-plan">Premium ⭐</div>
+        <div class="compare-price">9.99 € <span>/ use</span></div>
+        <div class="compare-feature"><span class="chk">✓</span>1 contract managed</div>
+        <div class="compare-feature"><span class="chk">✓</span>Deposit guarantee docs</div>
+        <div class="compare-feature"><span class="chk">✓</span>Timestamped takeover</div>
+        <div class="compare-feature"><span class="chk">✓</span>Document vault</div>
+        <div class="compare-feature"><span class="chk">✓</span>Legal support (full)</div>
+        <div class="compare-feature"><span class="chk">✓</span>Fees & Nebenkosten log</div>
+        <div class="compare-feature"><span class="chk">✓</span>Maintenance management</div>
+        <div class="compare-feature"><span class="chk">✓</span>Landlord risk score</div>
+        <div class="compare-feature"><span class="chk">✓</span>No in-app ads</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /stage -->
+
+<script>
+var screens = ['contract','takeover','fees','docs','support'];
+
+function switchTab(plan, screen) {
+  screens.forEach(function(s) {
+    var el = document.getElementById(plan + '-' + s);
+    if (el) el.classList.remove('active');
+  });
+  var tabs = document.getElementById(plan + '-tabs').querySelectorAll('.tab:not(.locked)');
+  tabs.forEach(function(t) { t.classList.remove('active'); });
+  var target = document.getElementById(plan + '-' + screen);
+  if (target) target.classList.add('active');
+  tabs.forEach(function(t) {
+    if ((t.dataset.screen || '') === screen) t.classList.add('active');
+  });
+  // Ad visibility for std
+  if (plan === 'std') {
+    var ad = document.getElementById('std-ad');
+    if (ad) ad.style.display = (screen === 'docs' || screen === 'takeover') ? 'none' : 'flex';
+  }
+}
+
+function setBA(plan, idx) {
+  var tabs = document.getElementById(plan + '-bottom').querySelectorAll('.bottom-tab');
+  tabs.forEach(function(t, i) { t.classList.toggle('active', i === idx); });
+}
+
+// Wire all tab clicks from data attributes
+document.querySelectorAll('.tab[data-plan]').forEach(function(tab) {
+  tab.addEventListener('click', function() {
+    switchTab(this.dataset.plan, this.dataset.screen);
+  });
+});
+</script>
+</body>
+</html>
